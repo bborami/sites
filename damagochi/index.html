@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>담아고치</title>
+<meta name="theme-color" content="#FCF8FD">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="담아고치">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#FCF8FD;--ink:#2B2233;--ink2:#3E3348;--muted:#6C6075;--faint:#A497AC;--line:#EADCF0;--line2:#F1E6F4;--purple:#7A5AA8;--purple-d:#56397F;--lav:#F1E8FA;--pink:#F39BBE;--pink-d:#D2648F;--chip:#FBE3EF;--box:#C7B3D6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button{font-family:inherit;cursor:pointer;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+header{padding:calc(env(safe-area-inset-top) + 16px) 20px 12px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+#remain{margin:0 0 2px;font-size:13px;color:var(--muted);font-weight:500}
+h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.5px}
+.textbtn{border:0;background:transparent;color:var(--purple);font-size:14px;font-weight:700;padding:10px 4px;min-height:44px}
+nav{display:flex;gap:8px;padding:4px 20px 14px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink2);font-size:15px;font-weight:500;padding:0 18px;height:44px}
+.tab span{color:var(--muted)}
+.tab.on{background:var(--purple);border-color:var(--purple);color:#fff;font-weight:700}
+.tab.on span{color:#fff;opacity:.8}
+.round{flex:none;width:44px;height:44px;border-radius:999px;border:1px dashed var(--box);background:transparent;display:flex;align-items:center;justify-content:center;color:var(--ink2)}
+main{flex:1;overflow-y:auto;padding:0 16px 16px}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+li{display:flex;align-items:center;gap:2px;background:#fff;border-radius:16px;padding:4px 4px 4px 6px;box-shadow:0 1px 0 var(--line2)}
+.icon{border:0;background:transparent;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+.box{width:24px;height:24px;border-radius:8px;border:2px solid var(--box)}
+li.done .box{border:0;background:var(--purple);display:flex;align-items:center;justify-content:center}
+.name{flex:1;font-size:17px;word-break:break-all}
+li.done .name{color:var(--faint);text-decoration:line-through}
+.del{color:var(--faint)}
+.empty{text-align:center;color:var(--muted);font-size:15px;margin:48px 0}
+footer{background:#fff;border-top:1px solid var(--line2);padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;gap:10px}
+#hint{margin:0;background:var(--lav);color:var(--purple-d);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:500}
+.favhead{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px}
+.favhead p{margin:0;font-size:12px;font-weight:700;color:var(--muted)}
+.favhead button{border:0;background:transparent;font-size:12px;font-weight:700;color:var(--purple);padding:4px}
+#favs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#favs::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;background:var(--chip);color:var(--ink2);border-radius:10px;padding:0 12px;height:36px;font-size:14px;font-weight:500}
+.chip.edit{background:#fff;border:1px solid var(--pink)}
+.nofav{font-size:13px;color:var(--faint);margin:0;padding:8px 0}
+form{display:flex;gap:8px;align-items:center;margin:0}
+#entry{flex:1;min-width:0;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px;font-family:inherit;color:var(--ink);outline-color:var(--purple)}
+#entry::placeholder{color:#8D8296}
+#mic{flex:none;width:48px;height:48px;border-radius:14px;border:0;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center}
+#mic.on{background:var(--pink-d)}
+dialog{border:0;border-radius:20px;padding:20px;width:min(340px,90vw);color:var(--ink);background:#fff}
+dialog::backdrop{background:rgba(43,34,51,.35)}
+dialog h2{margin:0 0 12px;font-size:18px}
+dialog input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font-size:16px;font-family:inherit}
+.row{display:flex;gap:8px;margin-top:14px}
+.row button{flex:1;height:46px;border-radius:12px;border:0;font-size:15px;font-weight:700}
+.primary{background:var(--purple);color:#fff}.ghost{background:var(--lav);color:var(--purple-d)}.danger{background:#fff;border:1px solid var(--pink-d)!important;color:var(--pink-d)}
+</style>
+</head>
+<body>
+<header>
+  <div><p id="remain"></p><h1>담아고치</h1></div>
+  <button class="textbtn" id="clear">체크한 것 지우기</button>
+</header>
+<nav id="tabs" aria-label="가게"></nav>
+<main><ul id="list"></ul><p class="empty" id="empty" hidden>아직 살 게 없어요. 아래에서 추가해 보세요.</p></main>
+<footer>
+  <p id="hint" hidden></p>
+  <div>
+    <div class="favhead"><p>★ 자주 사는 것 · 탭하면 추가</p><button id="favEdit">편집</button></div>
+    <div id="favs"></div>
+  </div>
+  <form id="form">
+    <label for="entry" class="sr">살 것 입력</label>
+    <input id="entry" autocomplete="off" enterkeyhint="done">
+    <button type="button" id="mic" aria-label="음성으로 입력"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+  </form>
+</footer>
+
+<dialog id="storeDlg">
+  <form method="dialog" id="storeForm">
+    <h2 id="storeTitle">가게</h2>
+    <label for="storeName" class="sr">가게 이름</label>
+    <input id="storeName" placeholder="예: 편의점, 약국" autocomplete="off">
+    <div class="row"><button value="cancel" class="ghost" type="button" id="storeCancel">취소</button><button class="primary" id="storeOk">저장</button></div>
+    <div class="row" id="delRow"><button type="button" class="danger" id="storeDel">이 가게 삭제</button></div>
+  </form>
+</dialog>
+
+<script>
+const KEY = 'damagochi.v1';
+const $ = (id) => document.getElementById(id);
+const uid = () => Math.random().toString(36).slice(2, 10);
+const ICON = {
+  check: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  star: (on) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="${on ? '#F39BBE' : 'none'}" stroke="${on ? '#D2648F' : '#C7B3D6'}" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>`,
+  x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  plus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+};
+
+function defaults() {
+  return { cur: 0, stores: ['마트', '다이소', '올리브영'].map((name) => ({ id: uid(), name, items: [], favs: [] })) };
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || defaults(); } catch (e) { S = defaults(); }
+if (!S.stores.length) S = defaults();
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const store = () => S.stores[Math.min(S.cur, S.stores.length - 1)];
+let favEditing = false;
+
+function esc(s) { return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+function render() {
+  const st = store();
+  const left = st.items.filter((i) => !i.done).length;
+  $('remain').textContent = `${st.name}에서 살 것 ${left}개 남음`;
+  $('entry').placeholder = `${st.name}에서 살 것 입력`;
+
+  const tabs = $('tabs');
+  tabs.innerHTML = '';
+  S.stores.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (s === st ? ' on' : '');
+    b.innerHTML = `${esc(s.name)} <span>${s.items.filter((x) => !x.done).length}</span>`;
+    b.onclick = () => { if (s === st) openStore(i); else { S.cur = i; favEditing = false; save(); render(); } };
+    tabs.appendChild(b);
+  });
+  const add = document.createElement('button');
+  add.className = 'round'; add.setAttribute('aria-label', '가게 추가'); add.innerHTML = ICON.plus;
+  add.onclick = () => openStore(-1);
+  tabs.appendChild(add);
+
+  const list = $('list');
+  list.innerHTML = '';
+  const sorted = st.items.slice().sort((a, b) => a.done - b.done);
+  sorted.forEach((it) => {
+    const fav = st.favs.includes(it.name);
+    const li = document.createElement('li');
+    if (it.done) li.className = 'done';
+    li.innerHTML = `<button class="icon" data-a="toggle" aria-label="${esc(it.name)} ${it.done ? '체크 해제' : '샀어요'}"><span class="box">${it.done ? ICON.check : ''}</span></button>
+      <span class="name">${esc(it.name)}</span>
+      <button class="icon" data-a="star" aria-label="${esc(it.name)} ${fav ? '즐겨찾기 해제' : '즐겨찾기'}">${ICON.star(fav)}</button>
+      <button class="icon del" data-a="del" aria-label="${esc(it.name)} 삭제">${ICON.x}</button>`;
+    li.querySelector('[data-a=toggle]').onclick = () => { it.done = !it.done; save(); render(); };
+    li.querySelector('.name').onclick = () => { it.done = !it.done; save(); render(); };
+    li.querySelector('[data-a=star]').onclick = () => { toggleFav(it.name); };
+    li.querySelector('[data-a=del]').onclick = () => { st.items = st.items.filter((x) => x !== it); save(); render(); };
+    list.appendChild(li);
+  });
+  $('empty').hidden = st.items.length > 0;
+  $('clear').hidden = !st.items.some((x) => x.done);
+
+  const favs = $('favs');
+  favs.innerHTML = '';
+  $('favEdit').textContent = favEditing ? '완료' : '편집';
+  $('favEdit').hidden = st.favs.length === 0 && !favEditing;
+  if (!st.favs.length) favs.innerHTML = '<p class="nofav">항목 옆 ☆를 누르면 여기에 저장돼요</p>';
+  st.favs.forEach((name) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (favEditing ? ' edit' : '');
+    b.textContent = (favEditing ? '✕ ' : '＋ ') + name;
+    b.onclick = () => { if (favEditing) toggleFav(name); else addItems([name]); };
+    favs.appendChild(b);
+  });
+}
+
+function toggleFav(name) {
+  const st = store();
+  st.favs = st.favs.includes(name) ? st.favs.filter((x) => x !== name) : st.favs.concat(name);
+  if (!st.favs.length) favEditing = false;
+  save(); render();
+}
+
+function addItems(names) {
+  const st = store();
+  let added = 0;
+  names.map((n) => n.trim()).filter(Boolean).forEach((name) => {
+    const dup = st.items.find((x) => x.name === name);
+    if (dup) { dup.done = false; } else { st.items.unshift({ id: uid(), name, done: false }); }
+    added++;
+  });
+  if (added) { save(); render(); }
+}
+
+// 입력: 쉼표로 여러 개를 한 번에
+$('form').onsubmit = (e) => {
+  e.preventDefault();
+  const v = $('entry').value;
+  addItems(v.split(/\s*,\s*/));
+  $('entry').value = '';
+};
+
+$('clear').onclick = () => { const st = store(); st.items = st.items.filter((x) => !x.done); save(); render(); };
+$('favEdit').onclick = () => { favEditing = !favEditing; render(); };
+
+// 가게 추가/이름 바꾸기/삭제
+let editing = -1;
+function openStore(i) {
+  editing = i;
+  $('storeTitle').textContent = i < 0 ? '가게 추가' : '가게 이름 바꾸기';
+  $('storeName').value = i < 0 ? '' : S.stores[i].name;
+  $('delRow').hidden = i < 0 || S.stores.length < 2;
+  $('storeDlg').showModal();
+  setTimeout(() => $('storeName').focus(), 50);
+}
+$('storeCancel').onclick = () => $('storeDlg').close();
+$('storeForm').onsubmit = (e) => {
+  e.preventDefault();
+  const name = $('storeName').value.trim();
+  if (!name) return;
+  if (editing < 0) { S.stores.push({ id: uid(), name, items: [], favs: [] }); S.cur = S.stores.length - 1; }
+  else S.stores[editing].name = name;
+  save(); $('storeDlg').close(); render();
+};
+$('storeDel').onclick = () => {
+  const s = S.stores[editing];
+  if (!$('storeDel').dataset.sure) { $('storeDel').dataset.sure = '1'; $('storeDel').textContent = `한 번 더 누르면 "${s.name}" 목록이 지워져요`; return; }
+  S.stores.splice(editing, 1); S.cur = 0; save(); $('storeDlg').close(); render();
+};
+$('storeDlg').addEventListener('close', () => { delete $('storeDel').dataset.sure; $('storeDel').textContent = '이 가게 삭제'; });
+
+// 음성 입력
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+function hint(t) { $('hint').hidden = !t; $('hint').textContent = t || ''; }
+function fallback() {
+  hint('입력창을 누른 뒤 키보드의 🎤 버튼으로 말해 주세요. 여러 개는 "우유, 계란"처럼 쉼표로 나눠져요.');
+  $('entry').focus();
+  setTimeout(() => hint(''), 6000);
+}
+function splitSpoken(t) {
+  return t.split(/\s*(?:,|그리고|하고\s|이랑\s|랑\s)\s*/).map((s) => s.replace(/[.。]$/, ''));
+}
+$('mic').onclick = () => {
+  if (rec) { rec.stop(); return; }
+  if (!SR) { fallback(); return; }
+  try {
+    rec = new SR();
+    rec.lang = 'ko-KR'; rec.interimResults = false; rec.maxAlternatives = 1;
+    let got = false;
+    rec.onresult = (e) => { got = true; const t = e.results[0][0].transcript; addItems(splitSpoken(t)); hint(`"${t}" 추가했어요`); setTimeout(() => hint(''), 2500); };
+    rec.onerror = () => { got = true; fallback(); };
+    rec.onend = () => { rec = null; $('mic').classList.remove('on'); if (!got) hint(''); };
+    rec.start();
+    $('mic').classList.add('on');
+    hint('듣고 있어요… 예: "우유랑 계란"이라고 말하면 두 개가 들어가요');
+  } catch (err) { rec = null; fallback(); }
+};
+
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
